@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>General Pathology - MCQ Exam</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#12222b; --muted:#5b6b76;
+    --line:#dfe5ea; --brand:#0f766e; --brand-2:#0b5c56;
+    --ok:#137a3f; --ok-bg:#e6f6ec; --bad:#b42318; --bad-bg:#fdeceb;
+    --sel:#eef6f5;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    font-size:16px; line-height:1.45; padding:0 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:14px 14px 28px}
+  header{position:sticky;top:0;z-index:10;background:rgba(244,246,248,.96);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px 8px}
+  .headrow{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{font-weight:700;font-size:15px;letter-spacing:.2px}
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;letter-spacing:.3px}
+  .count{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--brand-2);white-space:nowrap}
+  .bar{max-width:720px;margin:8px auto 0;height:7px;background:#e3e9ed;border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f766e,#14a08f);border-radius:99px;transition:width .25s ease}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;
+    box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .qnum{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.6px;text-transform:uppercase}
+  .qtext{font-size:17px;font-weight:600;margin:6px 0 14px}
+  .opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;
+    border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 0 9px;font:inherit;color:inherit;
+    cursor:pointer;transition:border-color .12s,background .12s}
+  .opt:active{background:var(--sel)}
+  .opt .l{font-weight:700;color:var(--muted);min-width:18px}
+  .opt.chosen{border-color:var(--brand);background:var(--sel)}
+  .opt.correct{border-color:var(--ok);background:#ddf3e6;border-width:2px}
+  .opt.correct::after{content:"¹3";margin-left:auto;color:var(--ok);font-weight:800;font-size:18px;line-height:1}
+  .opt.wrong{border-color:var(--bad);background:#fde2e0;border-width:2px}
+  .opt.wrong::after{content:"¹5";margin-left:auto;color:var(--bad);font-weight:800;font-size:18px;line-height:1}
+  .opt .l.correct{color:var(--ok)} .opt .l.wrong{color:var(--bad)}
+  .opt[disabled]{cursor:default;opacity:1}
+  .fb{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-size:14.5px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:var(--ok-bg);color:var(--ok);border:1px solid #bfe3cc}
+  .fb.bad{background:var(--bad-bg);color:var(--bad);border:1px solid #f3c8c4}
+  .fb b{font-weight:700}
+  .fb .ans{display:block;color:var(--ink);margin-top:4px;font-weight:600}
+  .actions{display:flex;gap:10px;margin-top:16px}
+  button.primary{flex:1;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:15px 18px;
+    font-size:16px;font-weight:700;cursor:pointer;min-height:52px}
+  button.primary:disabled{background:#b9c6cc;cursor:default}
+  button.primary:active:not(:disabled){background:var(--brand-2)}
+  button.ghost{background:#fff;color:var(--brand-2);border:1.5px solid var(--line);border-radius:12px;
+    padding:14px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:52px}
+  .result{text-align:center;padding:26px 16px}
+  .result .big{font-size:44px;font-weight:800;letter-spacing:-1px;color:var(--brand-2);font-variant-numeric:tabular-nums}
+  .result .of{color:var(--muted);font-size:15px;margin-top:2px}
+  .result .pct{display:inline-block;margin-top:12px;background:#eef6f5;color:var(--brand-2);
+    font-weight:700;padding:7px 14px;border-radius:99px;font-size:15px}
+  .result .msg{margin-top:14px;color:var(--muted);font-size:14.5px}
+  .review .item{border-top:1px solid var(--line);padding:12px 0}
+  .review .item:first-child{border-top:0}
+  .review .rq{font-weight:600;font-size:15px;margin:0 0 6px}
+  .review .line{font-size:14px;margin:3px 0;display:flex;gap:8px}
+  .review .tag{font-weight:700;min-width:64px}
+  .review .good{color:var(--ok)} .review .bad{color:var(--bad)}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+  @media (max-width:380px){ .qtext{font-size:16px} .opt{padding:12px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="headrow">
+    <div class="brand">General Pathology<small>MCQ Examination &middot; Inflammation II &amp; Repair</small></div>
+    <div class="count" id="count">1 / 88</div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+
+<div class="wrap">
+  <div id="app"></div>
+  <div class="foot">88 questions &middot; one mark each &middot; works offline</div>
+</div>
+
+<script>
+var QS = [{"q": "Chronic inflammation may develop in which of the following ways?", "o": ["Only after acute inflammation that fails to subside", "Only after a single attack of acute inflammation that resolves completely", "Only as chronic inflammation from the beginning", "Either after acute inflammation that fails to subside, or from the beginning as chronic inflammation"], "a": "D"}, {"q": "A patient develops chronic inflammation without any preceding attack of acute inflammation. This pattern is:", "o": ["A sign of healing by primary intention", "Impossible; chronic inflammation always follows acute inflammation", "Evidence of a missed acute attack", "Described in the definition of chronic inflammation as starting chronic from the beginning"], "a": "D"}, {"q": "Chronic inflammation is classified into non-specific and specific types according to:", "o": ["The presence or absence of granuloma formation", "The type of exotoxin produced", "The duration of the inflammation", "The presence or absence of septic emboli"], "a": "A"}, {"q": "Non-specific chronic inflammation is also known as:", "o": ["Suppurative inflammation", "Septic inflammation", "Non-granulomatous inflammation", "Granulomatous inflammation"], "a": "C"}, {"q": "Which of the following is an infective cause of specific (granulomatous) chronic inflammation?", "o": ["Foreign body", "Sarcoidosis", "Puerperal sepsis", "Tuberculosis and syphilis"], "a": "D"}, {"q": "Sarcoidosis is classified as:", "o": ["Specific granulomatous inflammation of infective origin", "Specific (granulomatous) chronic inflammation of unknown cause", "Acute toxaemia", "Non-specific (non-granulomatous) chronic inflammation"], "a": "B"}, {"q": "A granuloma formed around a retained suture thread represents:", "o": ["Septic infarction", "Acute suppurative inflammation", "Specific granulomatous inflammation due to foreign body", "Non-specific chronic inflammation"], "a": "C"}, {"q": "Bacteraemia is best defined as:", "o": ["Circulation of large numbers of virulent multiplying bacteria with severe manifestations", "Circulating bacteria without causing toxic manifestations", "Circulation of bacterial toxins in the blood", "Circulation of septic emboli with impaction in organs"], "a": "B"}, {"q": "Bacteraemia is typically seen in which of the following situations?", "o": ["After extraction of a septic tooth and in early stages of typhoid fever", "In osteomyelitis and meningitis", "In diphtheria and tuberculosis", "In acute suppurative appendicitis"], "a": "A"}, {"q": "Which statement best differentiates bacteraemia from septicaemia?", "o": ["Bacteraemia is caused only by Gram-positive organisms", "Bacteraemia is always fatal", "In bacteraemia the bacteria do not produce toxic manifestations, while septicaemia shows severe clinical manifestations", "Bacteraemia always produces multiple abscesses"], "a": "C"}, {"q": "Toxaemia is defined as:", "o": ["Circulation of septic emboli in the blood", "Circulation of bacterial toxins in the blood", "Circulation of bacteria in the blood without toxic manifestations", "Impaction of septic emboli in organs"], "a": "B"}, {"q": "Acute toxaemia occurs in:", "o": ["Diphtheria", "Tuberculosis", "Typhoid fever", "Syphilis"], "a": "A"}, {"q": "In acute toxaemia of diphtheria, the powerful exotoxins produce all of the following EXCEPT:", "o": ["Acute heart failure", "Amyloid degeneration of the liver", "Constitutional signs and symptoms such as fever and headache", "Toxic myocarditis"], "a": "B"}, {"q": "Toxic myocarditis and acute heart failure are complications of:", "o": ["Systemic pyaemia", "Chronic toxaemia in tuberculosis", "Acute toxaemia in diphtheria", "Bacteraemia after tooth extraction"], "a": "C"}, {"q": "Chronic toxaemia in tuberculosis is characterised by all of the following EXCEPT:", "o": ["Acute heart failure", "Anaemia and fever", "Loss of weight", "Leucopenia"], "a": "A"}, {"q": "Amyloid degeneration of the liver is a feature of:", "o": ["Portal pyaemia", "Bacteraemia in early typhoid fever", "Chronic toxaemia in tuberculosis", "Acute toxaemia in diphtheria"], "a": "C"}, {"q": "Septicaemia is defined as:", "o": ["Circulation of bacterial toxins in the blood", "Circulation of bacteria without toxic manifestations", "Circulation of a large number of virulent multiplying bacteria in the blood producing severe clinical manifestations", "Circulation of septic emboli producing multiple abscesses"], "a": "C"}, {"q": "Which of the following organisms is responsible for septicaemia?", "o": ["Staphylococcus aureus", "Pneumococci", "Streptococcus haemolyticus", "All of the above"], "a": "D"}, {"q": "Septicaemia is typically seen in:", "o": ["Osteomyelitis and meningitis", "Early stages of typhoid fever", "Puerperal sepsis only", "Diphtheria and tuberculosis"], "a": "A"}, {"q": "The three features that distinguish septicaemia from bacteraemia are:", "o": ["Septic emboli, septic infarcts, and abscesses", "Large number of organisms, multiplication in blood, and severe clinical manifestations", "Presence of toxins, fever, and headache", "Anaemia, leucopenia, and amyloid degeneration"], "a": "B"}, {"q": "Pyaemia is defined as:", "o": ["Circulation of bacteria without toxic manifestations", "Circulation of bacterial toxins in the blood", "Circulation of septic emboli in the blood with impaction in different organs producing multiple abscesses", "Circulation of large numbers of multiplying bacteria producing severe manifestations"], "a": "C"}, {"q": "The mechanism of pyaemia starts with:", "o": ["Production of powerful exotoxins by the organisms", "Replacement of necrotic tissue by granulation tissue", "Direct spread of bacteria along tissue planes", "Fragmentation of septic thrombophlebitis, circulation in blood, and impaction in organs producing septic infarcts"], "a": "D"}, {"q": "The lesions produced by impaction of septic emboli in organs are called:", "o": ["Granulomas", "Amyloid deposits", "Keloids", "Septic infarcts"], "a": "D"}, {"q": "Why does pyaemia produce MULTIPLE abscesses in different organs?", "o": ["Because fragmented septic thrombi circulate and impact in different organs", "Because the toxins circulate and damage several organs at once", "Because the infection spreads through the lymphatics", "Because the organisms multiply only in the blood stream"], "a": "A"}, {"q": "Which of the following is a cause of systemic pyaemia?", "o": ["Acute suppurative appendicitis", "Septic ulceration of the intestine", "Acute suppurative osteomyelitis", "Multiple abscesses in the liver"], "a": "C"}, {"q": "Puerperal sepsis is a cause of:", "o": ["Bacteraemia", "Chronic toxaemia", "Portal pyaemia", "Systemic pyaemia"], "a": "D"}, {"q": "Repair is best defined as:", "o": ["An active process by which living tissue mends the damaged area", "The formation of a granuloma around an irritant", "A passive process of tissue death", "The circulation of septic emboli in the blood"], "a": "A"}, {"q": "The two main types of repair are:", "o": ["Acute and chronic inflammation", "Regeneration and healing by granulation tissue and scar formation", "Primary and secondary infection", "Bacteraemia and toxaemia"], "a": "B"}, {"q": "Regeneration is defined as:", "o": ["Formation of multiple abscesses in organs", "Replacement of injured tissue by granulation tissue followed by scar formation", "Loss of tissue without any replacement", "Replacement of destroyed parenchymal cells by newly formed similar cells through division of adjacent surviving cells"], "a": "D"}, {"q": "Regeneration depends on which of the following?", "o": ["Both the regenerative capacity of the involved cells and the presence of a connective tissue framework", "The presence of a connective tissue framework only", "The regenerative capacity of the involved cells only", "The presence of infection and foreign bodies"], "a": "A"}, {"q": "A tissue has cells capable of division but its connective tissue framework is destroyed. The expected result is:", "o": ["Formation of a fistula", "Healing by primary intention", "Incomplete regeneration", "Perfect regeneration"], "a": "C"}, {"q": "Labile cells are best described as:", "o": ["Cells that never divide after birth", "Cells that normally divide continuously and therefore regenerate easily", "Cells that divide only after injury", "Cells that are replaced by glial tissue"], "a": "B"}, {"q": "Which of the following is an example of labile cells?", "o": ["Renal glomeruli", "Neurons of the nervous system", "Basal cells of epithelium", "Cardiac muscle"], "a": "C"}, {"q": "Haemopoietic stem cells in bone marrow and the endometrium are examples of:", "o": ["Stable cells", "Granulation tissue cells", "Labile cells", "Permanent cells"], "a": "C"}, {"q": "Which of the following is an example of stable cells?", "o": ["Cardiac muscle", "Parenchymal cells of the liver", "Basal cells of epithelium", "Neurons"], "a": "B"}, {"q": "Osteoblasts are classified as:", "o": ["Permanent cells", "Stable (mesenchymal) cells", "Inflammatory cells", "Labile cells"], "a": "B"}, {"q": "Renal tubules and parenchymal cells of the liver belong to:", "o": ["Permanent cells", "Stable cells", "Labile cells", "Endothelial cells of granulation tissue"], "a": "B"}, {"q": "Permanent cells include all of the following EXCEPT:", "o": ["Neurons of the nervous system", "Cardiac muscle", "Renal glomeruli", "Basal cells of epithelium"], "a": "D"}, {"q": "When neurons of the nervous system are lost, they are replaced by:", "o": ["New neurons", "Granulation tissue only", "Glial tissue", "Amyloid material"], "a": "C"}, {"q": "Loss of cardiac muscle is followed by replacement with:", "o": ["Fibrous tissue", "Epithelium", "New cardiac muscle cells", "Glial tissue"], "a": "A"}, {"q": "Which statement about permanent cells is CORRECT?", "o": ["They are the main cells of granulation tissue", "Once lost they are replaced by glial or fibrous tissue", "They are found only in the bone marrow", "They divide rapidly after injury"], "a": "B"}, {"q": "Healing by granulation tissue or scar formation is defined as:", "o": ["Circulation of bacteria in the blood", "Replacement of injured tissues by granulation tissue followed by scar formation", "Replacement of destroyed cells by identical cells", "Formation of a granuloma around a foreign body"], "a": "B"}, {"q": "Which of the following is a character of granulation tissue?", "o": ["Hard, pigmented and painful", "Moist, insensitive to touch and bleeds easily", "Dry and insensitive", "Pale and covered by epithelium from the start"], "a": "B"}, {"q": "All of the following describe granulation tissue EXCEPT:", "o": ["It is moist", "It is insensitive to touch", "It bleeds easily", "It is covered by mature scar from the beginning"], "a": "D"}, {"q": "In healing by granulation tissue, the damaged area is:", "o": ["Surrounded by a granuloma", "Filled with septic emboli", "Replaced by amyloid", "Invaded by granulation tissue"], "a": "D"}, {"q": "Which of the following is a GENERAL factor affecting the rate of healing?", "o": ["Age", "Proper vascularization of the affected part", "Immobilization in bone fracture", "Presence of foreign bodies"], "a": "A"}, {"q": "Diabetes mellitus, anaemia, and kidney and liver diseases affect healing as:", "o": ["General factors (general condition)", "Causes of pyaemia", "Causes of chronic toxaemia", "Local factors"], "a": "A"}, {"q": "Cortisone affects the rate of healing as:", "o": ["A general factor that delays healing", "A cause of keloid only", "A cause of septic infarction", "A local factor that accelerates healing"], "a": "A"}, {"q": "Which vitamin is listed among the general factors affecting healing?", "o": ["Vitamin B12", "Vitamin C", "Vitamin A", "Vitamin D"], "a": "B"}, {"q": "Zinc is mentioned in the file as:", "o": ["A component of granulation tissue", "A cause of delayed healing in bone fracture", "A general factor affecting the rate of healing", "A local factor that inhibits healing"], "a": "C"}, {"q": "Cytotoxic drugs and irradiation:", "o": ["Are general factors affecting the rate of healing", "Are local factors only", "Accelerate healing", "Have no effect on healing"], "a": "A"}, {"q": "Proper vascularization of the affected part is:", "o": ["A local factor affecting healing", "A complication of wound healing", "A type of repair", "A general factor"], "a": "A"}, {"q": "Presence of foreign bodies in a wound:", "o": ["Inhibits the healing process", "Causes keloid only", "Has no effect", "Accelerates healing"], "a": "A"}, {"q": "Infection in a wound:", "o": ["Is required for healing by primary intention", "Prevents scar formation completely", "Accelerates granulation tissue formation", "Interferes with healing"], "a": "D"}, {"q": "Immobilization in bone fracture is classified as:", "o": ["A cause of chronic toxaemia", "A local factor affecting healing", "A general factor that delays healing", "A complication of wound healing"], "a": "B"}, {"q": "Which of the following pairs is CORRECTLY matched?", "o": ["Local factor - Age", "General factor - Proper vascularization", "General factor - Presence of foreign bodies", "Local factor - Infection interfering with healing"], "a": "D"}, {"q": "Healing by primary (first) intention occurs in:", "o": ["Open wounds with significant loss of tissue and infection", "Chronic ulcers with rolled edges", "Clean surgical wounds with minimal destruction of tissues and good opposition of edges", "Wounds containing foreign bodies"], "a": "C"}, {"q": "The essential condition for healing by primary intention is:", "o": ["Presence of infection in the wound", "A wide gap between the wound edges", "Good opposition of the wound edges with no gap", "Significant loss of tissue"], "a": "C"}, {"q": "In the diagram of healing by primary intention (wounds with apposed edges), stage A shows:", "o": ["A mature fibrous scar", "A wound with separated edges and tissue loss", "An incised wound whose edges are apposed with no gap", "A cavity filled with granulation tissue"], "a": "C"}, {"q": "In the same diagram, stage C represents:", "o": ["A thin fibrous scar with continuity of the epithelium", "A granuloma", "An open cavity filled with blood clot", "A large contracted scar"], "a": "A"}, {"q": "The photograph of the forearm shows a thin linear scar after a clean wound. This is an example of:", "o": ["Chronic ulcer", "Healing by primary intention", "Healing by secondary intention", "Keloid formation"], "a": "B"}, {"q": "Which feature of the scar in the forearm photograph indicates primary intention?", "o": ["It is a thin line with no significant tissue loss", "It is surrounded by a sinus", "It shows a central ulcer with discharge", "It is raised and extends beyond the original wound"], "a": "A"}, {"q": "Healing by second intention (secondary union) occurs in:", "o": ["Wounds healing without any inflammation", "Open wounds with significant loss of tissues and infection", "Clean surgical wounds with apposed edges", "Wounds of the bone only"], "a": "B"}, {"q": "In healing by secondary intention, the cavity is filled with:", "o": ["Amyloid material", "Septic emboli", "Blood clot and is surrounded by acute inflammatory cells at the edges of the cavity", "Granulation tissue only from the start"], "a": "C"}, {"q": "In the diagram of healing by secondary intention (wounds with separated edges), stage B shows:", "o": ["A mature fibrous scar", "A wound with apposed edges", "Complete epithelial cover", "The cavity being filled with blood clot"], "a": "D"}, {"q": "In the same diagram, the granulation tissue filling the cavity arises from:", "o": ["The base and the sides of the cavity", "The blood stream", "The regional lymph nodes", "The surface epithelium only"], "a": "A"}, {"q": "Stage D in the diagram of secondary intention represents:", "o": ["Normal epithelium without scar", "A blood clot", "Fibrous tissue forming a large scar", "Acute inflammatory cells"], "a": "C"}, {"q": "Compared with healing by primary intention, healing by secondary intention results in:", "o": ["A thinner scar and faster healing", "A larger scar and slower healing", "No scar at all", "A granuloma instead of a scar"], "a": "B"}, {"q": "The two photographs of the hand show an open ulcer and the same area after healing. This illustrates:", "o": ["Chronic toxaemia", "Healing by primary intention", "Healing by secondary intention", "Pyaemia"], "a": "C"}, {"q": "The left photograph of the hand shows:", "o": ["A keloid", "An open ulcer with tissue loss and discharge", "A clean surgical incision", "A fistula opening"], "a": "B"}, {"q": "Which of the following is NOT listed among the complications of wound healing?", "o": ["Keloid", "Fistula", "Granulation tissue", "Contracture"], "a": "C"}, {"q": "Contracture as a complication of wound healing means:", "o": ["Formation of a track between two cavities", "Chronic non-healing ulcer", "Excessive new bone formation", "Shortening or tightening of the scar"], "a": "D"}, {"q": "Keloid is best described as:", "o": ["An open ulcer with slough", "A blind-ended track", "A thin linear scar", "A raised, thick scar that extends beyond the original wound"], "a": "D"}, {"q": "Delayed healing is listed in the file as:", "o": ["A complication of wound healing", "A type of repair", "A cause of chronic inflammation", "A general factor affecting healing"], "a": "A"}, {"q": "Secondary infection as a complication of wound healing means:", "o": ["Systemic pyaemia", "Infection of the wound after the initial injury", "Chronic toxaemia in tuberculosis", "Circulation of bacteria without toxic manifestations"], "a": "B"}, {"q": "A chronic ulcer is:", "o": ["A type of granulation tissue", "A healed scar", "An ulcer that fails to heal", "A granuloma"], "a": "C"}, {"q": "A sinus is:", "o": ["A cavity filled with blood clot", "A blind-ended track with a single opening", "A track open at both ends", "A raised scar"], "a": "B"}, {"q": "A fistula is:", "o": ["A track communicating between two surfaces or cavities", "A chronic ulcer", "A keloid", "A blind-ended track"], "a": "A"}, {"q": "The photograph of the face and neck shows a thick raised scar extending beyond the original wound. The diagnosis is:", "o": ["Chronic ulcer", "Keloid", "Contracture", "Sinus"], "a": "B"}, {"q": "Which complication of wound healing is illustrated by a scar that is raised, thick and shiny, and extends beyond the original wound margins?", "o": ["Delayed healing", "Keloid", "Secondary infection", "Fistula"], "a": "B"}, {"q": "A kidney specimen shows multiple small yellowish abscesses on its surface. The most likely mechanism is:", "o": ["Regeneration of renal tubules", "Circulation of septic emboli with impaction in the kidney", "Circulation of bacterial toxins only", "Direct extension of inflammation from the ureter"], "a": "B"}, {"q": "A patient with acute suppurative osteomyelitis develops multiple abscesses in the lungs and kidneys. This is:", "o": ["Chronic toxaemia", "Systemic pyaemia", "Portal pyaemia", "Bacteraemia"], "a": "B"}, {"q": "A patient with acute suppurative appendicitis develops multiple liver abscesses. This is:", "o": ["Septicaemia", "Bacteraemia", "Systemic pyaemia", "Portal pyaemia"], "a": "D"}, {"q": "Which of the following is the correct sequence in pyaemia?", "o": ["Blood clot fills the cavity, then granulation tissue replaces it", "Bacteria enter blood, multiply, then are cleared by regeneration", "Septic thrombophlebitis fragments, emboli circulate, impact in organs, produce septic infarcts", "Toxins circulate, then bacteria multiply, then granuloma forms"], "a": "C"}, {"q": "Which condition is characterised by circulating bacteria WITHOUT toxic manifestations?", "o": ["Toxaemia", "Septicaemia", "Bacteraemia", "Pyaemia"], "a": "C"}, {"q": "Which of the following is characterised by circulation of bacterial toxins?", "o": ["Pyaemia", "Bacteraemia", "Septic infarction", "Toxaemia"], "a": "D"}, {"q": "A wound healing with a large scar and marked tissue loss, surrounded by acute inflammatory cells at the cavity edges, is best described as:", "o": ["Healing by secondary intention", "Healing by primary intention", "Regeneration", "Granulomatous inflammation"], "a": "A"}, {"q": "Which of the following tissues would heal by regeneration rather than scar?", "o": ["Renal glomeruli", "Cardiac muscle", "Basal cells of epithelium", "Neurons"], "a": "C"}];
+var i = 0, answers = new Array(QS.length).fill(null), locked = false;
+
+var app = document.getElementById('app');
+var countEl = document.getElementById('count');
+var barEl = document.getElementById('bar');
+var LETTERS = ['A','B','C','D'];
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function updateChrome(){
+  countEl.textContent = (i+1) + ' / ' + QS.length;
+  var done = answers.filter(function(a){return a!==null;}).length;
+  barEl.style.width = (done/QS.length*100) + '%';
+}
+
+function renderQuestion(){
+  locked = answers[i] !== null;
+  var q = QS[i];
+  var html = '<div class="card">';
+  html += '<div class="qnum">Question ' + (i+1) + ' of ' + QS.length + '</div>';
+  html += '<div class="qtext">' + esc(q.q) + '</div>';
+  for (var k=0;k<4;k++){
+    var cls = 'opt';
+    if (locked){
+      if (k === LETTERS.indexOf(q.a)) cls += ' correct';
+      if (answers[i] === k && k !== LETTERS.indexOf(q.a)) cls += ' wrong';
+    }
+    html += '<button class="' + cls + '" data-k="' + k + '"' + (locked?' disabled':'') + '>'
+         + '<span class="l">' + LETTERS[k] + '</span><span>' + esc(q.o[k]) + '</span></button>';
+  }
+  html += '<div class="fb" id="fb"></div>';
+  html += '<div class="actions"><button class="primary" id="next"' + (locked?'':' disabled') + '>'
+       + (i === QS.length-1 ? 'Finish' : 'Next') + '</button></div>';
+  html += '</div>';
+  app.innerHTML = html;
+
+  var btns = app.querySelectorAll('.opt');
+  for (var b=0;b<btns.length;b++){
+    btns[b].addEventListener('click', function(e){
+      if (locked) return;
+      var k = parseInt(this.getAttribute('data-k'),10);
+      answers[i] = k;
+      locked = true;
+      var correctIdx = LETTERS.indexOf(QS[i].a);
+      var all = app.querySelectorAll('.opt');
+      for (var n=0;n<all.length;n++){
+        all[n].disabled = true;
+        var kk = parseInt(all[n].getAttribute('data-k'),10);
+        if (kk === correctIdx) all[n].classList.add('correct');
+        else if (kk === k) all[n].classList.add('wrong');
+      }
+      var fb = document.getElementById('fb');
+      fb.className = 'fb show ' + (k === correctIdx ? 'ok' : 'bad');
+      fb.innerHTML = (k === correctIdx
+          ? '<b>Correct.</b>'
+          : '<b>Incorrect.</b><span class="ans">Correct answer: ' + QS[i].a + '. ' + esc(QS[i].o[correctIdx]) + '</span>');
+      document.getElementById('next').disabled = false;
+      updateChrome();
+    });
+  }
+  var nx = document.getElementById('next');
+  nx.addEventListener('click', function(){
+    if (i === QS.length-1) { renderResult(); }
+    else { i++; renderQuestion(); window.scrollTo(0,0); }
+  });
+  updateChrome();
+}
+
+function score(){ var s=0; for (var k=0;k<QS.length;k++){ if (answers[k] !== null && LETTERS[answers[k]] === QS[k].a) s++; } return s; }
+
+function renderResult(){
+  var s = score(), pct = Math.round(s/QS.length*1000)/10;
+  var msg = pct >= 85 ? 'Excellent - exam ready.' : pct >= 70 ? 'Good - review the missed items.' : pct >= 50 ? 'Fair - go back over the weak topics.' : 'Needs another pass over the file.';
+  app.innerHTML = '<div class="card result">'
+    + '<div class="qnum">Result</div>'
+    + '<div class="big">' + s + '</div>'
+    + '<div class="of">out of ' + QS.length + '</div>'
+    + '<div class="pct">' + pct + '%</div>'
+    + '<div class="msg">' + msg + '</div>'
+    + '</div>'
+    + '<div class="actions">'
+    + '<button class="primary" id="rev">Review all answers</button>'
+    + '</div>'
+    + '<div class="actions"><button class="ghost" id="again" style="flex:1">Restart the exam</button></div>';
+  document.getElementById('rev').addEventListener('click', renderReview);
+  document.getElementById('again').addEventListener('click', function(){
+    i=0; answers=new Array(QS.length).fill(null); renderQuestion(); window.scrollTo(0,0);
+  });
+  countEl.textContent = QS.length + ' / ' + QS.length;
+  barEl.style.width = '100%';
+}
+
+function renderReview(){
+  var h = '<div class="card review"><div class="qnum" style="margin-bottom:10px">Review</div>';
+  for (var k=0;k<QS.length;k++){
+    var q = QS[k], a = answers[k];
+    var ok = (a !== null && LETTERS[a] === q.a);
+    h += '<div class="item">';
+    h += '<p class="rq">' + (k+1) + '. ' + esc(q.q) + '</p>';
+    h += '<div class="line"><span class="tag">Your answer</span><span class="' + (ok?'good':'bad') + '">'
+       + (a===null ? 'Not answered' : LETTERS[a] + '. ' + esc(q.o[a])) + '</span></div>';
+    if (!ok){
+      h += '<div class="line"><span class="tag">Correct</span><span class="good">' + q.a + '. ' + esc(q.o[LETTERS.indexOf(q.a)]) + '</span></div>';
+    }
+    h += '</div>';
+  }
+  h += '</div><div class="actions"><button class="primary" id="back">Back to result</button></div>';
+  app.innerHTML = h;
+  document.getElementById('back').addEventListener('click', function(){ renderResult(); window.scrollTo(0,0); });
+  window.scrollTo(0,0);
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
